@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pozip Architecture — Form. Void. Space.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --white:#F5F4F0;
+  --paper:#EFEDE8;
+  --concrete:#DAD7D0;
+  --line:#c9c5bc;
+  --charcoal:#2b2a27;
+  --graphite:#3d3c38;
+  --black:#151412;
+  --bronze:#8a6f4e;
+  --bronze-dim:#8a6f4e99;
+  --serif:'Fraunces','Times New Roman',serif;
+  --grotesk:'Space Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--white);
+  color:var(--charcoal);
+  font-family:var(--grotesk);
+  overflow-x:hidden;
+  cursor:default;
+}
+::selection{background:var(--charcoal);color:var(--white);}
+
+/* ---------- utility ---------- */
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--graphite);
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.eyebrow::before{
+  content:'';
+  width:16px;height:1px;background:var(--bronze);
+  display:inline-block;
+}
+.grid-overlay{
+  position:absolute;inset:0;
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  pointer-events:none;
+  z-index:1;
+}
+.grid-overlay > div{border-left:1px solid rgba(0,0,0,0.035);height:100%;}
+.hairline{border-top:1px solid var(--line);}
+
+/* ---------- nav ---------- */
+header{
+  position:fixed;top:0;left:0;right:0;
+  z-index:100;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:26px 40px;
+  mix-blend-mode:difference;
+  color:#fff;
+}
+.logo{
+  font-family:var(--grotesk);
+  font-weight:600;
+  font-size:14px;
+  letter-spacing:0.02em;
+  text-transform:uppercase;
+}
+.logo span{color:var(--bronze);}
+nav ul{
+  list-style:none;
+  display:flex;
+  gap:36px;
+}
+nav a{
+  color:#fff;
+  text-decoration:none;
+  font-size:12px;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  position:relative;
+  padding-bottom:4px;
+}
+nav a::after{
+  content:'';
+  position:absolute;left:0;bottom:0;
+  width:0;height:1px;
+  background:var(--bronze);
+  transition:width .4s cubic-bezier(.4,0,.2,1);
+}
+nav a:hover::after, nav a.active::after{width:100%;}
+.nav-index{font-family:var(--mono);font-size:11px;color:#fff;opacity:.7;}
+
+.nav-toggle{
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  gap:5px;
+  width:28px;height:22px;
+  background:none;
+  border:none;
+  padding:0;
+  cursor:pointer;
+  z-index:110;
+}
+.nav-toggle span{
+  display:block;
+  width:100%;height:1px;
+  background:#fff;
+  transition:transform .3s ease, opacity .3s ease;
+}
+.nav-toggle[aria-expanded="true"] span:nth-child(1){transform:translateY(6px) rotate(45deg);}
+.nav-toggle[aria-expanded="true"] span:nth-child(2){opacity:0;}
+.nav-toggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+
+.mobile-nav{
+  position:fixed;inset:0;
+  background:var(--charcoal);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:36px;
+  z-index:105;
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(-16px);
+  transition:opacity .35s ease, transform .35s ease, visibility 0s linear .35s;
+}
+.mobile-nav.open{
+  opacity:1;
+  visibility:visible;
+  transform:translateY(0);
+  transition:opacity .35s ease, transform .35s ease;
+}
+.mobile-nav .nav-links{
+  list-style:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:26px;
+}
+.mobile-nav .nav-links a{
+  font-family:var(--serif);
+  font-size:32px;
+  color:var(--white);
+  text-decoration:none;
+  letter-spacing:0.01em;
+}
+.mobile-nav .nav-links a.active{color:var(--bronze);}
+.mobile-nav .nav-index{opacity:.5;}
+
+/* ---------- section base ---------- */
+section{
+  position:relative;
+  width:100%;
+}
+.section-pad{padding:160px 40px;}
+.section-label-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  margin-bottom:64px;
+  flex-wrap:wrap;
+  gap:20px;
+}
+.section-num{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--bronze);
+  letter-spacing:.1em;
+}
+h2.section-title{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(32px,4.2vw,58px);
+  line-height:1.05;
+  letter-spacing:-0.01em;
+  max-width:900px;
+}
+
+/* ---------- HERO ---------- */
+#hero{
+  height:100vh;
+  width:100%;
+  background:linear-gradient(180deg,#e9e7e1 0%, #f3f1ec 55%, #f5f4f0 100%);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+}
+#hero-canvas{
+  position:absolute;
+  inset:0;
+  width:100%;height:100%;
+}
+.hero-content{
+  position:relative;
+  z-index:5;
+  padding:0 40px 56px;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  pointer-events:none;
+}
+.hero-title{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(64px,11vw,168px);
+  line-height:0.86;
+  letter-spacing:-0.02em;
+  color:var(--charcoal);
+}
+.hero-title .void-word{
+  font-style:italic;
+  color:transparent;
+  -webkit-text-stroke:1px var(--charcoal);
+}
+.hero-sub{
+  max-width:280px;
+  margin-right:40px;
+  font-size:13px;
+  line-height:1.6;
+  color:var(--graphite);
+  padding-bottom:14px;
+  text-align:right;
+}
+.hero-top-meta{
+  position:absolute;
+  top:110px;left:40px;
+  z-index:5;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.1em;
+  color:var(--graphite);
+  line-height:1.8;
+}
+.scroll-cue{
+  position:absolute;
+  bottom:24px;right:40px;
+  z-index:5;
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.15em;
+  color:var(--graphite);
+  writing-mode:vertical-rl;
+  display:flex;align-items:center;gap:10px;
+}
+.scroll-cue::after{
+  content:'';
+  width:1px;height:40px;
+  background:var(--graphite);
+  animation:scrolldraw 2s ease-in-out infinite;
+}
+@keyframes scrolldraw{
+  0%{transform:scaleY(0);transform-origin:top;}
+  50%{transform:scaleY(1);transform-origin:top;}
+  50.01%{transform-origin:bottom;}
+  100%{transform:scaleY(0);transform-origin:bottom;}
+}
+
+/* ---------- MASSING STUDY ---------- */
+#massing{
+  height:600vh;
+  background:var(--paper);
+}
+.massing-sticky{
+  position:sticky;
+  top:0;
+  height:100vh;
+  width:100%;
+  display:flex;
+  overflow:hidden;
+}
+#massing-canvas{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+}
+.massing-ui{
+  position:relative;
+  z-index:5;
+  width:100%;
+  padding:56px 40px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  pointer-events:none;
+}
+.massing-head{display:flex;justify-content:space-between;align-items:flex-start;}
+.massing-steps{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  align-self:flex-end;
+}
+.massing-step{
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:.08em;
+  color:var(--line);
+  display:flex;
+  align-items:center;
+  gap:12px;
+  transition:color .5s ease;
+}
+.massing-step .dash{width:20px;height:1px;background:var(--line);transition:background .5s ease, width .5s ease;}
+.massing-step.active{color:var(--charcoal);}
+.massing-step.active .dash{background:var(--bronze);width:36px;}
+.massing-caption{
+  max-width:420px;
+  font-family:var(--serif);
+  font-size:22px;
+  line-height:1.4;
+  color:var(--charcoal);
+}
+.massing-caption .num{font-family:var(--mono);font-size:12px;color:var(--bronze);display:block;margin-bottom:10px;}
+
+/* ---------- PROJECTS ---------- */
+#projects{background:var(--white);}
+.project-row{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  border-top:1px solid var(--line);
+  padding:52px 40px;
+  gap:24px;
+  align-items:center;
+  transition:background .4s ease;
+}
+.project-row:hover{background:var(--paper);}
+.project-row:last-child{border-bottom:1px solid var(--line);}
+.project-index{
+  grid-column:span 1;
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--bronze);
+}
+.project-name{
+  grid-column:span 5;
+  font-family:var(--serif);
+  font-size:clamp(26px,3vw,42px);
+  line-height:1.05;
+}
+.project-meta{
+  grid-column:span 3;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.06em;
+  color:var(--graphite);
+  line-height:1.9;
+  text-transform:uppercase;
+}
+.project-canvas-wrap{
+  grid-column:span 3;
+  height:140px;
+  position:relative;
+  background:var(--concrete);
+  overflow:hidden;
+}
+.project-canvas-wrap canvas{width:100%;height:100%;display:block;}
+.project-tag{
+  position:absolute;bottom:8px;left:8px;
+  font-family:var(--mono);
+  font-size:9px;letter-spacing:.1em;
+  color:var(--charcoal);
+  background:rgba(245,244,240,0.85);
+  padding:3px 6px;
+  text-transform:uppercase;
+}
+@media (max-width:900px){
+  .project-name{grid-column:span 12;}
+  .project-meta{grid-column:span 8;order:3;}
+  .project-canvas-wrap{grid-column:span 12;order:2;height:220px;}
+  .project-index{grid-column:span 4;}
+}
+
+/* ---------- SECTION CUT ---------- */
+#sectioncut{height:400vh;background:var(--black);}
+.sc-sticky{
+  position:sticky;top:0;height:100vh;width:100%;overflow:hidden;
+  display:flex;
+}
+#section-canvas{position:absolute;inset:0;width:100%;height:100%;}
+.sc-ui{position:relative;z-index:5;width:100%;padding:56px 40px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;color:#efece4;}
+.sc-head .section-num{color:var(--bronze);}
+.sc-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,3.6vw,48px);color:#efece4;max-width:640px;line-height:1.12;}
+.sc-annotations{position:absolute;inset:0;pointer-events:none;}
+.sc-tag{
+  position:absolute;
+  font-family:var(--mono);
+  font-size:11px;letter-spacing:.1em;
+  color:#efece4;
+  opacity:0;
+  transition:opacity .6s ease;
+  display:flex;align-items:center;gap:8px;
+}
+.sc-tag::before{content:'';width:22px;height:1px;background:var(--bronze);}
+.sc-tag.on{opacity:1;}
+.sc-foot{font-family:var(--mono);font-size:11px;color:#efece499;letter-spacing:.08em;}
+
+/* ---------- FACADE STUDY ---------- */
+#facade{height:400vh;background:var(--paper);}
+.fc-sticky{position:sticky;top:0;height:100vh;width:100%;overflow:hidden;display:flex;}
+#facade-canvas{position:absolute;inset:0;width:100%;height:100%;}
+.fc-ui{position:relative;z-index:5;width:100%;padding:56px 40px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;}
+.fc-layers{
+  align-self:flex-end;
+  display:flex;flex-direction:column;gap:16px;
+  text-align:right;
+}
+.fc-layer{
+  font-family:var(--mono);
+  font-size:12px;letter-spacing:.08em;
+  color:var(--line);
+  transition:color .5s ease;
+  display:flex;justify-content:flex-end;align-items:center;gap:10px;
+}
+.fc-layer .dash{width:20px;height:1px;background:var(--line);transition:.5s ease;}
+.fc-layer.active{color:var(--charcoal);}
+.fc-layer.active .dash{background:var(--bronze);width:36px;}
+.fc-caption{max-width:420px;}
+.fc-caption h2{font-family:var(--serif);font-weight:400;font-size:clamp(26px,3.4vw,44px);line-height:1.12;margin-bottom:14px;}
+.fc-caption p{font-size:13px;line-height:1.7;color:var(--graphite);max-width:360px;}
+
+/* ---------- AXONOMETRIC ---------- */
+#axo{height:450vh;background:var(--white);}
+.axo-sticky{position:sticky;top:0;height:100vh;width:100%;overflow:hidden;display:flex;}
+#axo-canvas{position:absolute;inset:0;width:100%;height:100%;}
+.axo-ui{position:relative;z-index:5;width:100%;padding:56px 40px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;}
+.axo-labels{position:absolute;inset:0;pointer-events:none;}
+.axo-tag{
+  position:absolute;
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  color:var(--charcoal);
+  opacity:0;transition:opacity .6s ease, transform .6s ease;
+  display:flex;align-items:center;gap:8px;
+  transform:translateX(-8px);
+}
+.axo-tag.on{opacity:1;transform:translateX(0);}
+.axo-tag::before{content:'';width:22px;height:1px;background:var(--bronze);}
+
+/* ---------- STUDIO ---------- */
+#studio{background:var(--white);}
+.studio-grid{
+  display:grid;
+  grid-template-columns:5fr 7fr;
+  gap:60px;
+}
+.studio-copy p{
+  font-family:var(--serif);
+  font-size:clamp(20px,2.2vw,28px);
+  line-height:1.5;
+  color:var(--charcoal);
+  margin-bottom:28px;
+}
+.studio-copy p.small{
+  font-family:var(--grotesk);
+  font-size:14px;
+  line-height:1.8;
+  color:var(--graphite);
+}
+.studio-visual{
+  position:relative;
+  background:var(--paper);
+  min-height:520px;
+  overflow:hidden;
+}
+#studio-canvas{position:absolute;inset:0;width:100%;height:100%;}
+.studio-stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:24px;
+  margin-top:60px;
+  padding-top:40px;
+  border-top:1px solid var(--line);
+}
+.studio-stat .num{font-family:var(--serif);font-size:40px;color:var(--charcoal);}
+.studio-stat .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--graphite);text-transform:uppercase;margin-top:6px;}
+@media (max-width:900px){.studio-grid{grid-template-columns:1fr;}}
+
+/* ---------- PROCESS ---------- */
+#process{background:var(--black);color:var(--white);}
+#process h2.section-title{color:var(--white);}
+.process-diagram{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  border-top:1px solid #3d3c3855;
+  border-left:1px solid #3d3c3855;
+}
+.process-cell{
+  border-right:1px solid #3d3c3855;
+  border-bottom:1px solid #3d3c3855;
+  min-height:280px;
+  padding:24px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  position:relative;
+  overflow:hidden;
+  transition:background .4s ease;
+}
+.process-cell:hover{background:#1e1d1a;}
+.process-cell .pnum{font-family:var(--mono);font-size:11px;color:var(--bronze);}
+.process-cell .plabel{font-family:var(--serif);font-size:22px;margin-top:auto;}
+.process-cell canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.9;}
+@media (max-width:900px){.process-diagram{grid-template-columns:repeat(2,1fr);}}
+
+/* ---------- CONTACT ---------- */
+#contact{
+  height:100vh;
+  background:var(--paper);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  overflow:hidden;
+  position:relative;
+}
+#contact-canvas{position:absolute;inset:0;width:100%;height:100%;}
+.contact-top{position:relative;z-index:5;padding:56px 40px 0;}
+.contact-main{
+  position:relative;z-index:5;
+  padding:0 40px 64px;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:40px;
+}
+.contact-title{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(48px,7vw,110px);
+  line-height:0.95;
+}
+.contact-links{
+  display:flex;flex-direction:column;gap:8px;
+  font-family:var(--mono);
+  font-size:13px;
+  letter-spacing:.05em;
+  text-align:right;
+}
+.contact-links a{color:var(--charcoal);text-decoration:none;border-bottom:1px solid var(--bronze);padding-bottom:2px;}
+footer{
+  position:relative;z-index:5;
+  padding:20px 40px;
+  display:flex;justify-content:space-between;
+  font-family:var(--mono);
+  font-size:10px;letter-spacing:.08em;
+  color:var(--graphite);
+  border-top:1px solid var(--line);
+  text-transform:uppercase;
+}
+
+/* misc */
+.fade-in{opacity:0;transform:translateY(24px);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1);}
+.fade-in.visible{opacity:1;transform:translateY(0);}
+
+@media (max-width:700px){
+  .section-pad{padding:100px 20px;}
+  header{padding:20px;}
+  header nav, header .nav-index{display:none;}
+  .nav-toggle{display:flex;}
+  .hero-content{padding:0 20px 40px;flex-direction:column;align-items:flex-start;gap:16px;}
+  .hero-sub{text-align:left;max-width:calc(100% - 70px);margin-right:0;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Pozip<span>.</span>Architecture</div>
+  <nav>
+    <ul class="nav-links">
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#studio">Studio</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <div class="nav-index">SEOUL / 37.5°N</div>
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobileNav">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<nav class="mobile-nav" id="mobileNav" aria-label="Mobile">
+  <ul class="nav-links">
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#studio">Studio</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-index">SEOUL / 37.5°N</div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-top-meta">
+    POZIP ARCHITECTURE<br/>
+    ARCHITECTURAL DESIGN OFFICE<br/>
+    EST. SEOUL
+  </div>
+  <div class="hero-content">
+    <h1 class="hero-title">FORM.<br/>VOID.<br/><span class="void-word">SPACE.</span></h1>
+    <p class="hero-sub">Architecture shaped through mass, structure, and spatial experience. A study of the built and the unbuilt.</p>
+  </div>
+  <div class="scroll-cue">SCROLL — STUDY 01</div>
+</section>
+
+<!-- MASSING STUDY -->
+<section id="massing">
+  <div class="massing-sticky">
+    <canvas id="massing-canvas"></canvas>
+    <div class="massing-ui section-pad" style="padding:56px 40px;">
+      <div class="massing-head">
+        <div class="eyebrow">FORM DEVELOPMENT — MASSING STUDY</div>
+        <div class="massing-steps" id="massing-steps">
+          <div class="massing-step" data-step="0"><span class="dash"></span>01 / MASS</div>
+          <div class="massing-step" data-step="1"><span class="dash"></span>02 / DIVIDE</div>
+          <div class="massing-step" data-step="2"><span class="dash"></span>03 / VOID</div>
+          <div class="massing-step" data-step="3"><span class="dash"></span>04 / SHIFT</div>
+          <div class="massing-step" data-step="4"><span class="dash"></span>05 / STRUCTURE</div>
+        </div>
+      </div>
+      <div class="massing-caption" id="massing-caption">
+        <span class="num">01 — MASS</span>
+        <span class="cap-text">A single monolithic volume. The architectural study begins with the raw solid — mass before intention.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" class="section-pad">
+  <div class="section-label-row">
+    <div>
+      <div class="eyebrow">SELECTED WORK</div>
+      <h2 class="section-title">Projects, 2023—2025</h2>
+    </div>
+    <div class="section-num">04 PROJECTS SHOWN</div>
+  </div>
+  <div id="project-list"></div>
+</section>
+
+<!-- SECTION CUT -->
+<section id="sectioncut">
+  <div class="sc-sticky">
+    <canvas id="section-canvas"></canvas>
+    <div class="sc-annotations" id="sc-annotations"></div>
+    <div class="sc-ui section-pad" style="padding:56px 40px;">
+      <div class="sc-head">
+        <div class="eyebrow" style="color:#efece499;">SPATIAL EXPERIENCE — SECTIONAL STUDY</div>
+        <h2>VOID COURTYARD<br/>a vertical section through public space</h2>
+      </div>
+      <div class="sc-foot">SCROLL TO CUT THROUGH THE BUILDING — SEOUL, KR</div>
+    </div>
+  </div>
+</section>
+
+<!-- FACADE -->
+<section id="facade">
+  <div class="fc-sticky">
+    <canvas id="facade-canvas"></canvas>
+    <div class="fc-ui section-pad" style="padding:56px 40px;">
+      <div class="fc-caption">
+        <div class="eyebrow">FACADE SYSTEM — ENVELOPE STUDY</div>
+        <h2>The skin as instrument</h2>
+        <p>A layered envelope of structural frame, glazing, and vertical fin — separated here to reveal how daylight, depth, and thermal control are composed.</p>
+      </div>
+      <div class="fc-layers" id="fc-layers">
+        <div class="fc-layer" data-layer="0">01 STRUCTURE<span class="dash"></span></div>
+        <div class="fc-layer" data-layer="1">02 GLAZING<span class="dash"></span></div>
+        <div class="fc-layer" data-layer="2">03 VERTICAL FIN<span class="dash"></span></div>
+        <div class="fc-layer" data-layer="3">04 SECONDARY SKIN<span class="dash"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AXONOMETRIC -->
+<section id="axo">
+  <div class="axo-sticky">
+    <canvas id="axo-canvas"></canvas>
+    <div class="axo-labels" id="axo-labels"></div>
+    <div class="axo-ui section-pad" style="padding:56px 40px;">
+      <div class="eyebrow">EXPLODED AXONOMETRIC — LAYER STUDY</div>
+      <h2 class="section-title" style="font-size:clamp(24px,3vw,40px);">Site to roof, in seven layers</h2>
+    </div>
+  </div>
+</section>
+
+<!-- STUDIO -->
+<section id="studio" class="section-pad">
+  <div class="section-label-row">
+    <div class="eyebrow">THE PRACTICE</div>
+    <div class="section-num">FOUNDED 2016</div>
+  </div>
+  <div class="studio-grid">
+    <div class="studio-copy fade-in">
+      <p>Pozip Architecture is an architectural practice exploring the relationship between form, void, structure, and human experience.</p>
+      <p class="small">We approach architecture as a process of observation, reduction, and spatial composition. Our work develops through physical models, architectural drawings, material studies, and continuous spatial experimentation — never arriving at a form without first testing its absence.</p>
+      <p class="small">Every project begins on the model table, not the screen. Mass is cut, shifted, and re-cut until the void speaks as clearly as the wall.</p>
+      <div class="studio-stats">
+        <div class="studio-stat"><div class="num">09</div><div class="lbl">Yrs Practice</div></div>
+        <div class="studio-stat"><div class="num">31</div><div class="lbl">Projects Built</div></div>
+        <div class="studio-stat"><div class="num">04</div><div class="lbl">Disciplines</div></div>
+      </div>
+    </div>
+    <div class="studio-visual fade-in">
+      <canvas id="studio-canvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process" class="section-pad">
+  <div class="section-label-row">
+    <div class="eyebrow">DESIGN PROCESS</div>
+    <h2 class="section-title">Observation to space</h2>
+  </div>
+  <div class="process-diagram" id="process-diagram"></div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <canvas id="contact-canvas"></canvas>
+  <div class="contact-top">
+    <div class="eyebrow">GET IN TOUCH</div>
+  </div>
+  <div class="contact-main">
+    <div class="contact-title">Architecture<br/>begins with a<br/>conversation.</div>
+    <div class="contact-links">
+      <a href="mailto:hello@pozip.archi">hello@pozip.archi</a>
+      <a href="#">+82 2 0000 0000</a>
+      <span style="color:var(--graphite);">Seoul, Korea</span>
+    </div>
+  </div>
+  <footer>
+    <span>© 2025 POZIP ARCHITECTURE</span>
+    <span>ARCHITECTURE / INTERIOR ARCHITECTURE / SPATIAL DESIGN / MASTER PLANNING</span>
+  </footer>
+</section>
+
+<script src="three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
